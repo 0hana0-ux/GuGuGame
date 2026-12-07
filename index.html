@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>구구단 탐험대 · 시작 화면</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .home-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+    }
+    .home-card {
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .home-title {
+      margin: 0;
+      font-size: 38px;
+      color: var(--violet-deep);
+    }
+    .home-sub {
+      margin: 8px 0 0;
+      font-size: 18px;
+    }
+    .home-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 76px;
+      font-size: 26px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="home-wrap">
+    <section class="glass home-card">
+      <h1 class="home-title">🌈 구구단 탐험대</h1>
+      <p class="home-sub muted">1단부터 10단까지 신나는 곱셈 퀴즈!</p>
+    </section>
+
+    <a class="jelly btn-violet home-btn" href="teacher.html">👩‍🏫 선생님 화면</a>
+    <a class="jelly btn-mint home-btn" href="student.html">🧒 학생으로 들어가기</a>
+  </main>
+
+  <script>
+    (function () {
+      const themes = ['theme-candy', 'theme-sky', 'theme-sunny', 'theme-berry', ''];
+      const picked = themes[Math.floor(Math.random() * themes.length)];
+      if (picked) document.body.classList.add(picked);
+    })();
+  </script>
+</body>
+</html>
