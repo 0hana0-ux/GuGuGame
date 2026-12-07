@@ -1,0 +1,188 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Jua&display=swap');
+
+:root {
+  --bg-a: #FFF0F7;
+  --bg-b: #E8F7FF;
+  --bg-c: #FFF7D6;
+  --ink: #3B275C;
+  --muted: #756296;
+  --violet: #7C5CFF;
+  --violet-deep: #5B3BE0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: 'Jua', 'Fredoka', sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 12% 14%, var(--bg-a) 0%, transparent 48%),
+              radial-gradient(circle at 88% 18%, var(--bg-b) 0%, transparent 50%),
+              radial-gradient(circle at 50% 92%, var(--bg-c) 0%, #F7F2FF 100%);
+  transition: background 0.45s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.theme-candy {
+  --bg-a: #FFE3F1;
+  --bg-b: #FFF0C9;
+  --bg-c: #E7F9EE;
+  --violet: #FF6FA8;
+  --violet-deep: #E24886;
+}
+
+body.theme-sky {
+  --bg-a: #E0F5FF;
+  --bg-b: #EAE4FF;
+  --bg-c: #E4FFF3;
+  --violet: #4FA3FF;
+  --violet-deep: #2979DB;
+}
+
+body.theme-sunny {
+  --bg-a: #FFF5C4;
+  --bg-b: #FFE5D4;
+  --bg-c: #E6FFEA;
+  --violet: #FF9A2E;
+  --violet-deep: #DF760B;
+}
+
+body.theme-berry {
+  --bg-a: #F2E6FF;
+  --bg-b: #FFE2F3;
+  --bg-c: #E3F4FF;
+  --violet: #8D63FF;
+  --violet-deep: #673CE0;
+}
+
+.en {
+  font-family: 'Fredoka', 'Jua', sans-serif;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 3px solid #FFFFFF;
+  border-radius: 28px;
+  box-shadow: 0 14px 32px rgba(118, 86, 178, 0.14);
+}
+
+.field {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 2.5px solid #E3D7FF;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 18px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.16);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  background: #F1EAFF;
+  color: var(--violet-deep);
+}
+
+.jelly {
+  border: none;
+  border-radius: 22px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.jelly:active:not(:disabled) {
+  transform: translateY(3px) scale(0.98);
+}
+
+.jelly:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.btn-violet {
+  background: linear-gradient(180deg, #987CFF 0%, var(--violet) 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 0 var(--violet-deep), 0 12px 20px rgba(124, 92, 255, 0.25);
+}
+
+.btn-mint {
+  background: linear-gradient(180deg, #54E0A4 0%, #24C27E 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 0 #15945E, 0 12px 20px rgba(36, 194, 126, 0.24);
+}
+
+.btn-coral {
+  background: linear-gradient(180deg, #FF8E8E 0%, #FF5E6C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 0 #D63B4A, 0 12px 20px rgba(255, 94, 108, 0.24);
+}
+
+.opt-1 {
+  background: linear-gradient(180deg, #FFE66D 0%, #FFC93C 100%);
+  color: #4A2C00;
+  box-shadow: 0 6px 0 #D99B16, 0 10px 18px rgba(255, 201, 60, 0.28);
+}
+
+.opt-2 {
+  background: linear-gradient(180deg, #7CE8FF 0%, #3AC7F5 100%);
+  color: #083B52;
+  box-shadow: 0 6px 0 #1896C4, 0 10px 18px rgba(58, 199, 245, 0.28);
+}
+
+.opt-3 {
+  background: linear-gradient(180deg, #FF9ED2 0%, #FF66B2 100%);
+  color: #4D0F30;
+  box-shadow: 0 6px 0 #CC3782, 0 10px 18px rgba(255, 102, 178, 0.28);
+}
+
+.opt-4 {
+  background: linear-gradient(180deg, #98F5A8 0%, #4ED872 100%);
+  color: #104521;
+  box-shadow: 0 6px 0 #26A347, 0 10px 18px rgba(78, 216, 114, 0.28);
+}
+
+.pop {
+  animation: popAnim 0.36s ease;
+}
+
+@keyframes popAnim {
+  0% { transform: scale(0.86); }
+  55% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.shake {
+  animation: shakeAnim 0.34s ease;
+}
+
+@keyframes shakeAnim {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}

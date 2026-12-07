@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>구구단 탐험대 · 선생님 화면</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .t-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .t-header {
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .t-title {
+      margin: 0;
+      font-size: 32px;
+      color: var(--violet-deep);
+    }
+    .t-sub {
+      margin: 4px 0 0;
+      font-size: 16px;
+    }
+    .t-card {
+      padding: 24px;
+    }
+    .dan-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .dan-title {
+      margin: 0;
+      font-size: 22px;
+    }
+    .dan-quick-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2px solid #DDD0FF;
+      background: #FFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      border-color: var(--violet);
+      background: #F7F2FF;
+    }
+    .dan-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .dan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .dan-chip {
+      padding: 14px 10px;
+      border-radius: 20px;
+      border: 3px solid #E5DAFF;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, all 0.15s ease;
+    }
+    .dan-chip.active {
+      background: linear-gradient(180deg, #987CFF 0%, var(--violet) 100%);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 5px 0 var(--violet-deep);
+      transform: translateY(-2px);
+    }
+    .room-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 2px dashed #E8DFFF;
+    }
+    .code-badge {
+      font-size: 32px;
+      letter-spacing: 6px;
+      padding: 8px 20px;
+      border-radius: 20px;
+      background: #FFF4C2;
+      border: 3px solid #FFD15C;
+      color: #4E2E00;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .ctrl-btn {
+      padding: 13px 22px;
+      font-size: 19px;
+    }
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .student-tile {
+      padding: 14px;
+      border-radius: 22px;
+      background: #FFFFFF;
+      border: 2.5px solid #EFE8FF;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .student-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .student-name {
+      font-size: 18px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .student-score {
+      font-size: 16px;
+      color: var(--violet-deep);
+    }
+  </style>
+</head>
+<body>
+  <main class="t-wrap">
+    <header class="glass t-header">
+      <div>
+        <h1 class="t-title">🌟 구구단 탐험대 · 선생님 화면</h1>
+        <p class="t-sub muted">1단부터 10단까지 원하는 단을 골라 친구들과 퀴즈를 시작해 보세요!</p>
+      </div>
+      <button type="button" class="mini-btn" id="btnRandomTheme">🎨 랜덤 테마 바꾸기</button>
+    </header>
+
+    <section class="glass t-card">
+      <div class="dan-header">
+        <h2 class="dan-title">출제할 구구단 선택 (1단 ~ 10단)</h2>
+        <div class="dan-quick-btns">
+          <button type="button" class="mini-btn" id="btnSelect2to9">2~9단</button>
+          <button type="button" class="mini-btn" id="btnSelectAll">1~10단 전체</button>
+          <button type="button" class="mini-btn" id="btnClearDan">선택 해제</button>
+        </div>
+      </div>
+
+      <div class="dan-grid" id="danGrid"></div>
+
+      <div class="room-bar">
+        <div>
+          <span class="muted">방 번호: </span>
+          <strong class="code-badge en" id="roomCodeText">----</strong>
+        </div>
+        <div class="controls-row">
+          <button type="button" class="jelly btn-violet ctrl-btn" id="btnCreateRoom">새 방 만들기</button>
+          <button type="button" class="jelly btn-mint ctrl-btn" id="btnStartGame">퀴즈 시작!</button>
+          <button type="button" class="jelly btn-coral ctrl-btn" id="btnEndGame">결과 보기 / 종료</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass t-card">
+      <div class="dan-header">
+        <h2 class="dan-title">참여한 친구들 (<span id="playerCount">0</span>명)</h2>
+        <span class="pill" id="roomStatusPill">대기 중</span>
+      </div>
+      <div class="board-grid" id="playersBoard"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const THEMES = ['theme-candy', 'theme-sky', 'theme-sunny', 'theme-berry', ''];
+    let selectedDans = new Set([2, 3, 4, 5, 6, 7, 8, 9]);
+    let currentRoom = null;
+    let playerWatcher = null;
+    let roomWatcher = null;
+
+    function applyRandomTheme() {
+      const picked = THEMES[Math.floor(Math.random() * THEMES.length)];
+      document.body.classList.remove('theme-candy', 'theme-sky', 'theme-sunny', 'theme-berry');
+      if (picked) document.body.classList.add(picked);
+    }
+
+    function renderDanButtons() {
+      const $grid = document.getElementById('danGrid');
+      $grid.innerHTML = '';
+      for (let d = 1; d <= 10; d++) {
+        const active = selectedDans.has(d);
+        const btn = el('button', {
+          type: 'button',
+          class: 'dan-chip' + (active ? ' active' : ''),
+          onclick: async () => {
+            if (selectedDans.has(d)) {
+              if (selectedDans.size > 1) selectedDans.delete(d);
+              else toast('최소 1개 단은 선택해야 해요!');
+            } else {
+              selectedDans.add(d);
+            }
+            renderDanButtons();
+            await syncDansToRoom();
+          }
+        }, `${d}단`);
+        $grid.appendChild(btn);
+      }
+    }
+
+    async function syncDansToRoom() {
+      if (!currentRoom || !currentRoom.id || typeof db === 'undefined' || !db) return;
+      const list = Array.from(selectedDans).sort((a, b) => a - b);
+      try {
+        await db.from('rooms').update({ selected_dans: list }).eq('id', currentRoom.id);
+      } catch (_) {}
+    }
+
+    function renderPlayers(rows) {
+      const sorted = sortPlayers(rows || []);
+      document.getElementById('playerCount').textContent = String(sorted.length);
+      const $board = document.getElementById('playersBoard');
+      $board.innerHTML = '';
+      if (!sorted.length) {
+        $board.appendChild(el('p', { class: 'muted' }, '아직 들어온 친구가 없어요. 방 번호를 알려주세요!'));
+        return;
+      }
+      sorted.forEach((p, idx) => {
+        $board.appendChild(
+          el('div', { class: 'student-tile' },
+            avatarEl(p, 44),
+            el('div', { class: 'student-meta' },
+              el('div', { class: 'student-name' }, `${idx + 1}. ${p.name}`),
+              el('div', { class: 'student-score en' }, `${Number(p.score) || 0}점`)
+            )
+          )
+        );
+      });
+    }
+
+    async function refreshPlayers() {
+      if (!currentRoom || !currentRoom.id || typeof db === 'undefined' || !db) return;
+      const { data } = await db.from('players').select('*').eq('room_id', currentRoom.id);
+      renderPlayers(data || []);
+    }
+
+    async function createRoom() {
+      const dans = Array.from(selectedDans).sort((a, b) => a - b);
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      try {
+        if (typeof db !== 'undefined' && db && typeof db.from === 'function') {
+          const { data, error } = await db
+            .from('rooms')
+            .insert({
+              code,
+              status: 'waiting',
+              duration_sec: 120,
+              selected_dans: dans
+            })
+            .select()
+            .single();
+          if (error) throw error;
+          currentRoom = data;
+        } else {
+          currentRoom = { id: 'local-room', code, status: 'waiting', duration_sec: 120, selected_dans: dans };
+        }
+
+        document.getElementById('roomCodeText').textContent = currentRoom.code;
+        document.getElementById('roomStatusPill').textContent = '대기 중';
+        renderPlayers([]);
+
+        if (playerWatcher) playerWatcher.stop();
+        if (roomWatcher) roomWatcher.stop();
+
+        playerWatcher = watch({
+          name: 'teacher-players-' + currentRoom.id,
+          tables: [{ table: 'players', filter: 'room_id=eq.' + currentRoom.id }],
+          onChange: refreshPlayers,
+          refresh: refreshPlayers
+        });
+
+        toast(`방 번호 ${currentRoom.code}번이 만들어졌어요!`);
+      } catch (e) {
+        toast(friendly(e.message));
+      }
+    }
+
+    async function startGame() {
+      if (!currentRoom) {
+        toast('먼저 새 방을 만들어 주세요!');
+        return;
+      }
+      const dans = Array.from(selectedDans).sort((a, b) => a - b);
+      const endsAt = new Date(Date.now() + 120 * 1000).toISOString();
+      try {
+        if (typeof db !== 'undefined' && db && typeof db.from === 'function' && currentRoom.id !== 'local-room') {
+          const { data, error } = await db
+            .from('rooms')
+            .update({
+              status: 'playing',
+              selected_dans: dans,
+              duration_sec: 120,
+              ends_at: endsAt
+            })
+            .eq('id', currentRoom.id)
+            .select()
+            .single();
+          if (error) throw error;
+          currentRoom = data;
+        } else {
+          currentRoom.status = 'playing';
+          currentRoom.selected_dans = dans;
+          currentRoom.ends_at = endsAt;
+        }
+        document.getElementById('roomStatusPill').textContent = '퀴즈 진행 중!';
+        toast('구구단 퀴즈가 시작되었어요!');
+      } catch (e) {
+        toast(friendly(e.message));
+      }
+    }
+
+    async function endGame() {
+      if (!currentRoom) return;
+      try {
+        if (typeof db !== 'undefined' && db && typeof db.from === 'function' && currentRoom.id !== 'local-room') {
+          const { data, error } = await db
+            .from('rooms')
+            .update({ status: 'ended' })
+            .eq('id', currentRoom.id)
+            .select()
+            .single();
+          if (error) throw error;
+          currentRoom = data;
+        } else {
+          currentRoom.status = 'ended';
+        }
+        document.getElementById('roomStatusPill').textContent = '결과 발표';
+        await refreshPlayers();
+        toast('퀴즈가 종료되었어요!');
+      } catch (e) {
+        toast(friendly(e.message));
+      }
+    }
+
+    document.getElementById('btnRandomTheme').addEventListener('click', applyRandomTheme);
+    document.getElementById('btnSelect2to9').addEventListener('click', async () => {
+      selectedDans = new Set([2, 3, 4, 5, 6, 7, 8, 9]);
+      renderDanButtons();
+      await syncDansToRoom();
+    });
+    document.getElementById('btnSelectAll').addEventListener('click', async () => {
+      selectedDans = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      renderDanButtons();
+      await syncDansToRoom();
+    });
+    document.getElementById('btnClearDan').addEventListener('click', () => {
+      selectedDans = new Set([2]);
+      renderDanButtons();
+    });
+    document.getElementById('btnCreateRoom').addEventListener('click', createRoom);
+    document.getElementById('btnStartGame').addEventListener('click', startGame);
+    document.getElementById('btnEndGame').addEventListener('click', endGame);
+
+    (function init() {
+      applyRandomTheme();
+      renderDanButtons();
+      createRoom();
+    })();
+  </script>
+</body>
+</html>
