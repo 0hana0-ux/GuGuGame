@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Who Is He? · 탐정 퀴즈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .s-wrap {
+      max-width: 460px; margin: 0 auto; padding: 16px 14px 36px;
+      min-height: 100dvh; display: flex; flex-direction: column; justify-content: center;
+    }
+    body.golden {
+      background: linear-gradient(160deg, #FFF7D1 0%, #FFE48A 55%, #FDE09C 100%) !important;
+    }
+    .s-card { padding: 24px 20px; }
+    .s-head { text-align: center; margin-bottom: 20px; }
+    .s-head h1 { margin: 0; font-size: 32px; color: #7A56D6; }
+    .s-head p { margin: 6px 0 0; font-size: 16px; }
+    .s-group { margin-bottom: 16px; }
+    .s-label { display: block; font-size: 15px; margin-bottom: 6px; }
+    .s-code-input { text-align: center; font-size: 26px; letter-spacing: 6px; font-weight: 700; }
+    .avatar-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+      margin-top: 8px;
+    }
+    .avatar-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 4px; border-radius: 18px; border: 3px solid transparent;
+      background: rgba(255,255,255,.65); cursor: pointer; transition: transform .12s ease, border-color .12s ease;
+    }
+    .avatar-btn.on {
+      border-color: #8B6FD6; background: #fff; transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(139,111,214,.22);
+    }
+    .avatar-btn .a-label { font-size: 13px; margin-top: 4px; }
+    .s-join-btn { width: 100%; font-size: 20px; padding: 14px; margin-top: 8px; }
+
+    /* 대기 화면 */
+    .wait-wrap { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .wait-name { font-size: 28px; margin: 0; }
+    .wait-box { width: 100%; padding: 26px 20px; }
+    .wait-msg { font-size: 20px; margin: 0 0 14px; line-height: 1.4; }
+    .dots { display: inline-flex; gap: 8px; justify-content: center; }
+    .dots span {
+      width: 10px; height: 10px; border-radius: 50%; background: #8B6FD6;
+      animation: dotBlink 1.2s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes dotBlink {
+      0%, 80%, 100% { opacity: .25; transform: scale(.85); }
+      40% { opacity: 1; transform: scale(1.15); }
+    }
+    .rejoin-link {
+      background: none; border: none; color: inherit; text-decoration: underline;
+      font: inherit; font-size: 15px; cursor: pointer; padding: 6px;
+    }
+
+    /* 문제 화면(#play) */
+    .play-wrap {
+      display: flex; flex-direction: column; gap: 12px; width: 100%;
+      justify-content: flex-start; padding-top: 6px;
+    }
+    .golden-strip {
+      padding: 8px 14px; border-radius: 999px; text-align: center;
+      font-size: 16px; font-weight: 700; color: #5C3900;
+      background: linear-gradient(90deg, #FFE58F, #FFC93C, #FFE58F);
+      border: 2px solid #F5B841;
+      box-shadow: 0 4px 14px rgba(245,184,65,.32);
+    }
+    .play-top {
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .play-me { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .play-me-name { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .score-pill {
+      background: linear-gradient(135deg, #8B6FD6, #6C4EC4);
+      color: #fff; font-weight: 700; font-size: 17px; padding: 6px 14px; border-radius: 999px;
+      flex-shrink: 0; box-shadow: 0 4px 12px rgba(108,78,196,.25);
+    }
+    .time-bar-wrap { display: flex; flex-direction: column; gap: 6px; padding: 0 2px; }
+    .time-row { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; }
+    .q-num-label { color: #6C4EC4; }
+    .time-left-text { color: #4A3980; }
+    .progress-track {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: rgba(139,111,214,.18); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #8B6FD6, #F08A9B);
+      transition: width .2s linear;
+    }
+    .q-card {
+      padding: 24px 18px; display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 12px; position: relative; min-height: 196px; justify-content: center;
+    }
+    .q-sub-hint {
+      font-size: 18px; color: #6B5C94; background: rgba(255,255,255,.72);
+      padding: 6px 14px; border-radius: 999px;
+    }
+    .q-prompt {
+      margin: 0; font-size: 32px; font-weight: 700; line-height: 1.3; color: #261D42;
+      word-break: keep-all;
+    }
+    .q-prompt.spell-mode {
+      font-size: 36px; letter-spacing: 3px; color: #5C3DB8;
+    }
+    .opt-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .opt-btn {
+      min-height: 82px; padding: 10px 12px; font-size: 25px; font-weight: 700;
+      line-height: 1.2; display: flex; align-items: center; justify-content: center;
+      word-break: keep-all;
+    }
+    .opt-btn.is-correct {
+      background: #2EC486 !important; color: #fff !important;
+      box-shadow: 0 8px 20px rgba(46,196,134,.35) !important;
+      transform: scale(1.02);
+    }
+    .opt-btn.is-wrong {
+      background: #FF5D73 !important; color: #fff !important;
+      box-shadow: 0 8px 20px rgba(255,93,115,.32) !important;
+    }
+    .gain-float {
+      position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%);
+      font-size: 46px; font-weight: 700; color: #19A96E;
+      text-shadow: 0 4px 16px rgba(255,255,255,.95), 0 6px 18px rgba(25,169,110,.28);
+      pointer-events: none; z-index: 90;
+      animation: gainRise .65s ease-out forwards;
+    }
+    @keyframes gainRise {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(.75); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(1); }
+    }
+    .time-over-banner {
+      padding: 18px 16px; text-align: center; font-size: 22px; font-weight: 700;
+      color: #6C4EC4; background: rgba(255,255,255,.88); border-radius: 20px;
+    }
+
+    /* 미스터리 상자 오버레이 */
+    .mystery-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(255, 248, 226, 0.9);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; overflow: hidden;
+    }
+    .sunburst-spin {
+      position: absolute; width: 920px; height: 920px; max-width: 180vw; max-height: 180vw;
+      opacity: 0.55; pointer-events: none;
+      animation: sunSpin 14s linear infinite;
+    }
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .mystery-card {
+      position: relative; z-index: 2; width: 100%; max-width: 360px;
+      padding: 28px 22px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .mystery-title { margin: 4px 0 0; font-size: 24px; color: #5E3EC0; }
+    .mystery-bonus {
+      margin: 2px 0; font-size: 56px; font-weight: 700; line-height: 1.05;
+      color: #F04E8A; text-shadow: 0 6px 18px rgba(240,78,138,.25);
+    }
+    .mystery-sub { margin: 0; font-size: 18px; font-weight: 700; color: #5B507A; }
+
+    /* 종료(#ended) */
+    .ended-wrap { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+    .ended-hero {
+      padding: 26px 20px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .ended-name { margin: 2px 0 0; font-size: 22px; color: #261D42; }
+    .ended-rank {
+      margin: 4px 0 0; font-size: 56px; font-weight: 700; line-height: 1.05;
+      color: #6C4EC4;
+    }
+    .ended-score-line { margin: 2px 0 0; font-size: 22px; font-weight: 700; color: #4A3980; }
+    .ended-stat-line { margin: 2px 0 0; font-size: 16px; }
+    .top5-card { padding: 18px 16px; }
+    .top5-title { margin: 0 0 12px; font-size: 18px; text-align: center; color: #5B507A; }
+    .top5-list { display: flex; flex-direction: column; gap: 8px; }
+    .top5-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.65);
+      font-size: 17px;
+    }
+    .top5-row.is-me {
+      background: rgba(139,111,214,.18);
+      border: 2px solid #8B6FD6;
+      color: #5C3DB8;
+      font-weight: 700;
+    }
+    .top5-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .top5-rank { width: 34px; text-align: center; flex-shrink: 0; }
+    .top5-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .top5-score { flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <main class="s-wrap">
+    <!-- 1) 입장 화면 -->
+    <section id="join" class="glass s-card">
+      <div class="s-head">
+        <h1 class="en">Who Is He?</h1>
+        <p class="muted">이름을 쓰고 동물 친구를 골라요</p>
+      </div>
+
+      <form id="joinForm" autocomplete="off">
+        <div class="s-group">
+          <label class="s-label" for="inputCode">방 번호 (4자리)</label>
+          <input id="inputCode" class="field en s-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" required />
+        </div>
+
+        <div class="s-group">
+          <label class="s-label" for="inputName">내 이름 (최대 10글자)</label>
+          <input id="inputName" class="field" type="text" maxlength="10" placeholder="예: 김민준" required />
+        </div>
+
+        <div class="s-group">
+          <span class="s-label">동물 친구 고르기</span>
+          <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
+
+        <button type="submit" class="jelly btn-violet s-join-btn" id="btnJoin">들어가기</button>
+      </form>
+    </section>
+
+    <!-- 2) 대기 화면 -->
+    <section id="waiting" class="wait-wrap hidden">
+      <div id="myAvatarBox"></div>
+      <h2 class="wait-name" id="myName"></h2>
+
+      <div class="glass wait-box">
+        <p class="wait-msg">선생님이 시작하면<br />바로 문제가 나와요!</p>
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <button type="button" class="rejoin-link muted" id="btnRejoin">다른 이름으로 다시 들어가기</button>
+    </section>
+
+    <!-- 3) 문제 풀이 화면 -->
+    <section id="play" class="play-wrap hidden">
+      <div class="golden-strip hidden" id="goldenStrip">⚡ 골든 타임! 정답 2배</div>
+
+      <header class="glass play-top">
+        <div class="play-me">
+          <div id="playAvatarBox"></div>
+          <span class="play-me-name" id="playName"></span>
+        </div>
+        <span class="score-pill en" id="playScore">0점</span>
+      </header>
+
+      <div class="time-bar-wrap">
+        <div class="time-row">
+          <span class="q-num-label" id="qNumText">문제 1</span>
+          <span class="time-left-text en" id="playTimerText">00:00</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="glass q-card" id="questionCard">
+        <span class="pill" id="qLabel">문제</span>
+        <div class="q-sub-hint hidden" id="qHint"></div>
+        <p class="q-prompt en" id="qText"></p>
+      </div>
+
+      <div class="time-over-banner hidden" id="timeOverBanner">시간 끝! 선생님 화면을 보세요</div>
+
+      <div class="opt-grid" id="optionsGrid"></div>
+    </section>
+
+    <!-- 4) 게임 종료 화면 -->
+    <section id="ended" class="ended-wrap hidden">
+      <div class="glass ended-hero">
+        <div id="endedAvatarBox"></div>
+        <h2 class="ended-name" id="endedName"></h2>
+        <div class="ended-rank pop" id="myRankText">-등</div>
+        <p class="ended-score-line" id="myScoreLine">0점 · 0명 중</p>
+        <p class="ended-stat-line muted" id="myStatLine">맞힌 문제 0개 · 보너스 +0</p>
+      </div>
+
+      <div class="glass top5-card">
+        <h3 class="top5-title">TOP 5 탐정</h3>
+        <div class="top5-list" id="top5List"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 미스터리 상자 화면 -->
+  <div class="mystery-backdrop hidden" id="mysteryOverlay" aria-live="polite">
+    <svg class="sunburst-spin" viewBox="0 0 200 200" aria-hidden="true">
+      <g transform="translate(100 100)">
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFE07D" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFD166" transform="rotate(30)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFE07D" transform="rotate(60)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFD166" transform="rotate(90)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFE07D" transform="rotate(120)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFD166" transform="rotate(150)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFE07D" transform="rotate(180)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFD166" transform="rotate(210)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFE07D" transform="rotate(240)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFD166" transform="rotate(270)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFE07D" transform="rotate(300)" />
+        <polygon points="0,-95 14,-35 -14,-35" fill="#FFD166" transform="rotate(330)" />
+      </g>
+    </svg>
+
+    <div class="glass mystery-card pop">
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <rect x="20" y="44" width="56" height="38" rx="10" fill="#FF85B3" stroke="#C93B72" stroke-width="3" />
+        <rect x="43" y="44" width="10" height="38" fill="#FFE066" />
+        <path d="M16 32 L76 22 L80 36 L20 46 Z" fill="#FFA6C9" stroke="#C93B72" stroke-width="3" stroke-linejoin="round" />
+        <path d="M46 27 C36 12 24 16 30 28 Z" fill="#FFE066" stroke="#D49B00" stroke-width="2.5" />
+        <path d="M48 27 C58 10 70 15 62 26 Z" fill="#FFE066" stroke="#D49B00" stroke-width="2.5" />
+        <circle cx="26" cy="14" r="3" fill="#6CCFF6" />
+        <circle cx="72" cy="10" r="3.5" fill="#7AE582" />
+        <circle cx="84" cy="48" r="2.5" fill="#9B72CF" />
+      </svg>
+      <h2 class="mystery-title">미스터리 상자가 열렸어요!</h2>
+      <p class="mystery-bonus en" id="mysteryBonusText">+0</p>
+      <p class="mystery-sub">보너스 점수</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const PLAYER_KEY = 'whoishe-player';
+    const AVATAR_NAMES = {
+      zebra: '얼룩말', panda: '판다', lion: '사자', tiger: '호랑이',
+      koala: '코알라', rabbit: '토끼', bear: '곰', fox: '여우'
+    };
+    const OPT_CLASSES = ['opt-1', 'opt-2', 'opt-3', 'opt-4'];
+
+    // 20개 단어 사전을 로드하여 이미지 없는 텍스트 기반 문제(뜻 고르기, 영어 고르기, 앞/뒤 스펠링 채우기, 예문 빈칸 채우기) 생성
+    const FALLBACK_WORDS = [
+      { id: 1, word: 'baby', meaning: '아기', sentence: 'He is my little ____.' },
+      { id: 2, word: 'brother', meaning: '남동생 / 형 / 오빠', sentence: 'He is my ____.' },
+      { id: 3, word: 'dad', meaning: '아빠', sentence: 'He is my ____.' },
+      { id: 4, word: 'friend', meaning: '친구', sentence: 'She is my good ____.' },
+      { id: 5, word: 'grandma', meaning: '할머니', sentence: 'She is my ____.' },
+      { id: 6, word: 'grandpa', meaning: '할아버지', sentence: 'He is my ____.' },
+      { id: 7, word: 'he', meaning: '그 (남자)', sentence: 'Who is ____?' },
+      { id: 8, word: 'kick', meaning: '차다', sentence: '____ the ball!' },
+      { id: 9, word: 'macaron', meaning: '마카롱', sentence: 'I like this sweet ____.' },
+      { id: 10, word: 'mom', meaning: '엄마', sentence: 'She is my ____.' },
+      { id: 11, word: 'pretty', meaning: '예쁜', sentence: 'She is very ____.' },
+      { id: 12, word: 'salad', meaning: '샐러드', sentence: 'Let us eat fresh ____.' },
+      { id: 13, word: 'she', meaning: '그녀 (여자)', sentence: 'Who is ____?' },
+      { id: 14, word: 'short', meaning: '키가 작은 / 짧은', sentence: 'He is ____.' },
+      { id: 15, word: 'sister', meaning: '여동생 / 언니 / 누나', sentence: 'She is my ____.' },
+      { id: 16, word: 'sit', meaning: '앉다', sentence: '____ down, please.' },
+      { id: 17, word: 'tall', meaning: '키가 큰', sentence: 'My dad is very ____.' },
+      { id: 18, word: 'who', meaning: '누구', sentence: '____ is she?' },
+      { id: 19, word: 'zebra', meaning: '얼룩말', sentence: 'Look at the ____!' },
+      { id: 20, word: 'zoo', meaning: '동물원', sentence: 'Let us go to the ____.' }
+    ];
+
+    let wordDict = [];
+    let selectedAvatar = 'panda';
+    let playerState = null; // { player_id, token, room_id, name, avatar, code }
+    let roomWatcher = null;
+    let currentRoom = null;
+    let myScore = 0;
+    let questionCount = 0;
+    let currentQuestion = null;
+    let optionsLocked = false;
+    let isTimeUp = false;
+    let playTimer = null;
+    let startingPlay = false;
+    let mysteryTimer = null;
+
+    const $join = document.getElementById('join');
+    const $waiting = document.getElementById('waiting');
+    const $play = document.getElementById('play');
+    const $ended = document.getElementById('ended');
+    const $inputCode = document.getElementById('inputCode');
+    const $inputName = document.getElementById('inputName');
+    const $btnJoin = document.getElementById('btnJoin');
+    const $mysteryOverlay = document.getElementById('mysteryOverlay');
+    const $goldenStrip = document.getElementById('goldenStrip');
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickDistractors(pool, excludeVal, count) {
+      return shuffle(pool.filter((v) => v && v !== excludeVal)).slice(0, count);
+    }
+
+    async function ensureWordDict() {
+      if (wordDict.length > 0) return;
+      try {
+        const { data, error } = await db.from('words').select('*').order('id', { ascending: true });
+        if (!error && Array.isArray(data) && data.length >= 4) {
+          const fallbackMap = new Map(FALLBACK_WORDS.map((w) => [w.word.toLowerCase(), w]));
+          wordDict = data.map((row) => {
+            const key = String(row.word || '').trim().toLowerCase();
+            const fb = fallbackMap.get(key);
+            return {
+              id: row.id,
+              word: String(row.word || '').trim(),
+              meaning: String(row.meaning || (fb && fb.meaning) || '').trim(),
+              sentence: String(row.sentence || row.example || (fb && fb.sentence) || '').trim()
+            };
+          });
+          return;
+        }
+      } catch (_) {}
+      wordDict = FALLBACK_WORDS.slice();
+    }
+
+    function findTargetWordObj(rawQ) {
+      if (!rawQ) return null;
+      const byId = rawQ.word_id != null
+        ? wordDict.find((w) => String(w.id) === String(rawQ.word_id))
+        : null;
+      if (byId) return byId;
+
+      const candidates = [
+        rawQ.word,
+        rawQ.answer,
+        rawQ.text,
+        ...(Array.isArray(rawQ.options) ? rawQ.options.map((o) => o.value) : [])
+      ].filter(Boolean);
+
+      for (const c of candidates) {
+        const clean = String(c).trim().toLowerCase();
+        const exact = wordDict.find((w) => w.word.toLowerCase() === clean || w.meaning === String(c).trim());
+        if (exact) return exact;
+      }
+
+      // 방에 선택된 단어 중 랜덤 선택
+      const roomIds = Array.isArray(currentRoom?.word_ids) ? currentRoom.word_ids.map(String) : [];
+      const roomPool = roomIds.length
+        ? wordDict.filter((w) => roomIds.includes(String(w.id)))
+        : wordDict;
+      const pool = roomPool.length ? roomPool : wordDict;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // 서버가 내려준 정답(answerVal)을 유지하면서 이미지 없는 5가지 유형 중 하나로 변환
+    function buildTextOnlyQuestion(rawQ) {
+      if (!rawQ) return null;
+      const target = findTargetWordObj(rawQ);
+      const opts = Array.isArray(rawQ.options) ? rawQ.options : [];
+      const optValues = opts.map((o) => String(o.value ?? '').trim()).filter(Boolean);
+
+      // 서버 채점용 실제 정답 value 찾기 (word가 보기에 있으면 word, meaning이 보기에 있으면 meaning)
+      const wordInOpts = target
+        ? optValues.find((v) => v.toLowerCase() === target.word.toLowerCase())
+        : null;
+      const meaningInOpts = target && target.meaning
+        ? optValues.find((v) => v === target.meaning)
+        : null;
+
+      // 1) 이미 서버 문제가 한글 뜻 고르기(보기가 한글 뜻)인 경우 -> 이미지 제거하고 텍스트로 출제
+      if (target && meaningInOpts && !wordInOpts) {
+        return {
+          label: '영어 보고 한글 뜻 고르기',
+          hint: '',
+          prompt: target.word,
+          isSpell: false,
+          options: opts.map((o) => ({ label: String(o.value), value: o.value }))
+        };
+      }
+
+      // 2) 보기가 영어 단어인 경우 -> 서버 채점 값(opt.value = word)을 그대로 유지하면서 4가지 유형 순환!
+      if (target && wordInOpts) {
+        const word = wordInOpts;
+        const len = word.length;
+        const mode = questionCount % 4;
+
+        // 유형 A: 한글 뜻 보고 영어 단어 고르기
+        if (mode === 0 && target.meaning) {
+          return {
+            label: '한글 뜻 보고 영어 고르기',
+            hint: '',
+            prompt: target.meaning,
+            isSpell: false,
+            options: opts.map((o) => ({ label: String(o.value), value: o.value }))
+          };
+        }
+
+        // 유형 B: 앞 1~3글자 알려주고 뒤 스펠링 채우기 (예: br _ _ _ _ _)
+        if (mode === 1 && len >= 3) {
+          const reveal = len <= 3 ? 1 : len <= 5 ? 2 : 3;
+          const prefix = word.slice(0, reveal);
+          const blanks = '_ '.repeat(len - reveal).trim();
+          return {
+            label: '앞 철자 보고 뒤 스펠링 완성하기',
+            hint: target.meaning ? `뜻: ${target.meaning}` : '',
+            prompt: `${prefix} ${blanks}`,
+            isSpell: true,
+            options: opts.map((o) => ({ label: String(o.value), value: o.value }))
+          };
+        }
+
+        // 유형 C: 뒤 1~3글자 알려주고 앞 스펠링 채우기 (예: _ _ _ _ her)
+        if (mode === 2 && len >= 3) {
+          const reveal = len <= 3 ? 1 : len <= 5 ? 2 : 3;
+          const suffix = word.slice(len - reveal);
+          const blanks = '_ '.repeat(len - reveal).trim();
+          return {
+            label: '뒤 철자 보고 앞 스펠링 완성하기',
+            hint: target.meaning ? `뜻: ${target.meaning}` : '',
+            prompt: `${blanks} ${suffix}`,
+            isSpell: true,
+            options: opts.map((o) => ({ label: String(o.value), value: o.value }))
+          };
+        }
+
+        // 유형 D: 영어 문장 빈칸 채우기
+        const sentence = target.sentence || `Look at the ____.`;
+        return {
+          label: '문장 빈칸 채우기',
+          hint: target.meaning ? `힌트: ${target.meaning}` : '',
+          prompt: sentence,
+          isSpell: false,
+          options: opts.map((o) => ({ label: String(o.value), value: o.value }))
+        };
+      }
+
+      // 3) 그 외 경우에도 이미지 없이 텍스트만 깔끔하게 표시
+      return {
+        label: (rawQ.label || '단어 퀴즈').replace(/그림/g, '단어'),
+        hint: target && target.meaning && rawQ.text !== target.meaning ? `뜻: ${target.meaning}` : '',
+        prompt: rawQ.text || (target ? target.meaning || target.word : ''),
+        isSpell: false,
+        options: opts.map((o) => ({ label: String(o.value), value: o.value }))
+      };
+    }
+
+    function showScreen(name) {
+      $join.classList.toggle('hidden', name !== 'join');
+      $waiting.classList.toggle('hidden', name !== 'waiting');
+      $play.classList.toggle('hidden', name !== 'play');
+      $ended.classList.toggle('hidden', name !== 'ended');
+    }
+
+    function stopPlayTimer() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function clearMystery() {
+      if (mysteryTimer) {
+        clearTimeout(mysteryTimer);
+        mysteryTimer = null;
+      }
+      $mysteryOverlay.classList.add('hidden');
+    }
+
+    function savePlayer(data) {
+      playerState = data;
+      if (data) sessionStorage.setItem(PLAYER_KEY, JSON.stringify(data));
+      else sessionStorage.removeItem(PLAYER_KEY);
+    }
+
+    function loadPlayer() {
+      try {
+        return JSON.parse(sessionStorage.getItem(PLAYER_KEY) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    function renderAvatars() {
+      const $grid = document.getElementById('avatarGrid');
+      $grid.innerHTML = '';
+      for (const key of Object.keys(AVATARS)) {
+        const btn = el('button', {
+          type: 'button',
+          class: 'avatar-btn' + (selectedAvatar === key ? ' on' : ''),
+          onclick: () => {
+            selectedAvatar = key;
+            renderAvatars();
+          }
+        },
+          avatarEl({ id: key, avatar: key }, 48),
+          el('span', { class: 'a-label' }, AVATAR_NAMES[key] || key)
+        );
+        $grid.appendChild(btn);
+      }
+    }
+
+    function setOptionsLocked(locked) {
+      optionsLocked = locked || isTimeUp;
+      document.querySelectorAll('#optionsGrid .opt-btn').forEach((btn) => {
+        btn.disabled = optionsLocked;
+      });
+    }
+
+    function updateScoreDisplay(score) {
+      myScore = Number(score) || 0;
+      document.getElementById('playScore').textContent = `${myScore}점`;
+    }
+
+    function showGainFloat(gain) {
+      const amount = Number(gain) || 0;
+      if (amount <= 0) return;
+      const g = el('div', { class: 'gain-float en' }, `+${amount}`);
+      document.body.appendChild(g);
+      setTimeout(() => g.remove(), 680);
+    }
+
+    function showMysteryBox(bonusAmount, onDone) {
+      clearMystery();
+      document.getElementById('mysteryBonusText').textContent = `+${bonusAmount}`;
+      $mysteryOverlay.classList.remove('hidden');
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 75,
+          spread: 70,
+          origin: { y: 0.55 }
+        });
+      }
+
+      mysteryTimer = setTimeout(() => {
+        mysteryTimer = null;
+        $mysteryOverlay.classList.add('hidden');
+        if (typeof onDone === 'function') onDone();
+      }, 1600);
+    }
+
+    function updateGoldenState() {
+      const active = Boolean(
+        currentRoom &&
+        currentRoom.status === 'playing' &&
+        currentRoom.golden_until &&
+        secondsLeft(currentRoom.golden_until) > 0
+      );
+      document.body.classList.toggle('golden', active);
+      $goldenStrip.classList.toggle('hidden', !active);
+    }
+
+    async function renderQuestion(rawQ) {
+      if (!rawQ) return;
+      await ensureWordDict();
+
+      const viewQ = buildTextOnlyQuestion(rawQ);
+      if (!viewQ) return;
+
+      currentQuestion = rawQ;
+      questionCount += 1;
+
+      document.getElementById('qNumText').textContent = `문제 ${questionCount}`;
+      document.getElementById('qLabel').textContent = viewQ.label;
+
+      const $hint = document.getElementById('qHint');
+      if (viewQ.hint) {
+        $hint.textContent = viewQ.hint;
+        $hint.classList.remove('hidden');
+      } else {
+        $hint.textContent = '';
+        $hint.classList.add('hidden');
+      }
+
+      const $qText = document.getElementById('qText');
+      $qText.textContent = viewQ.prompt;
+      $qText.classList.toggle('spell-mode', Boolean(viewQ.isSpell));
+
+      const $grid = document.getElementById('optionsGrid');
+      $grid.innerHTML = '';
+
+      viewQ.options.forEach((opt, idx) => {
+        const cls = OPT_CLASSES[idx % OPT_CLASSES.length];
+        const isEnglish = /^[a-zA-Z\s-]+$/.test(opt.label);
+        const btn = el('button', {
+          type: 'button',
+          class: `jelly ${cls} opt-btn`,
+          'data-value': String(opt.value),
+          onclick: () => handleOptionClick(btn, opt.value)
+        },
+          el('span', { class: isEnglish ? 'en' : '' }, opt.label)
+        );
+        btn.disabled = isTimeUp;
+        $grid.appendChild(btn);
+      });
+
+      setOptionsLocked(false);
+    }
+
+    async function loadNextQuestion() {
+      if (!playerState || isTimeUp) return;
+      setOptionsLocked(true);
+      try {
+        const res = await call('next_question', {
+          p_player: playerState.player_id,
+          p_token: playerState.token
+        });
+        if (!res) return;
+        if (res.result === 'closed') {
+          await refreshRoom();
+          return;
+        }
+        if (res.result === 'ok' && res.question) {
+          await renderQuestion(res.question);
+        }
+      } catch (e) {
+        toast(e.message);
+        setOptionsLocked(false);
+      }
+    }
+
+    async function advanceAfterAnswer(res) {
+      if (isTimeUp) return;
+      if (res.next) await renderQuestion(res.next);
+      else await loadNextQuestion();
+    }
+
+    async function handleOptionClick(btn, choiceValue) {
+      if (!playerState || optionsLocked || isTimeUp) return;
+      setOptionsLocked(true);
+
+      try {
+        const res = await call('submit_answer', {
+          p_player: playerState.player_id,
+          p_token: playerState.token,
+          p_choice: choiceValue
+        });
+        if (!res) return;
+
+        if (typeof res.score === 'number') {
+          updateScoreDisplay(res.score);
+        }
+
+        if (res.result === 'correct') {
+          btn.classList.add('is-correct', 'pop');
+          const bonusVal = Number(res.bonus) || 0;
+          if (bonusVal > 0) {
+            showMysteryBox(bonusVal, () => advanceAfterAnswer(res));
+          } else {
+            showGainFloat(res.gain);
+            setTimeout(() => advanceAfterAnswer(res), 650);
+          }
+          return;
+        }
+
+        if (res.result === 'wrong') {
+          btn.classList.add('is-wrong', 'shake');
+          document.querySelectorAll('#optionsGrid .opt-btn').forEach((b) => {
+            if (b.dataset.value === String(res.answer)) {
+              b.classList.add('is-correct', 'pop');
+            }
+          });
+          setTimeout(() => advanceAfterAnswer(res), 1100);
+          return;
+        }
+
+        if (res.result === 'wait') {
+          setTimeout(() => {
+            if (!isTimeUp) setOptionsLocked(false);
+          }, 400);
+          return;
+        }
+
+        if (res.result === 'no_question') {
+          await advanceAfterAnswer(res);
+          return;
+        }
+
+        if (res.result === 'closed') {
+          await refreshRoom();
+        }
+      } catch (e) {
+        toast(e.message);
+        if (!isTimeUp) setOptionsLocked(false);
+      }
+    }
+
+    function updatePlayTimer() {
+      updateGoldenState();
+      if (!currentRoom) return;
+      const left = secondsLeft(currentRoom.ends_at);
+      document.getElementById('playTimerText').textContent = mmss(left);
+
+      const total = Math.max(1, Number(currentRoom.duration_sec) || 120);
+      const ratio = Math.max(0, Math.min(1, left / total));
+      document.getElementById('progressFill').style.width = `${(ratio * 100).toFixed(1)}%`;
+
+      if (left <= 0 && !isTimeUp) {
+        isTimeUp = true;
+        stopPlayTimer();
+        setOptionsLocked(true);
+        document.getElementById('timeOverBanner').classList.remove('hidden');
+      }
+    }
+
+    async function enterPlayScreen() {
+      if (!playerState || !currentRoom) return;
+      isTimeUp = secondsLeft(currentRoom.ends_at) <= 0;
+
+      const $av = document.getElementById('playAvatarBox');
+      $av.innerHTML = '';
+      $av.appendChild(avatarEl({ id: playerState.player_id, avatar: playerState.avatar }, 40));
+      document.getElementById('playName').textContent = playerState.name;
+
+      const { data: pRow } = await db
+        .from('players')
+        .select('score')
+        .eq('id', playerState.player_id)
+        .maybeSingle();
+      if (pRow && typeof pRow.score === 'number') {
+        updateScoreDisplay(pRow.score);
+      } else {
+        updateScoreDisplay(myScore);
+      }
+
+      document.getElementById('timeOverBanner').classList.toggle('hidden', !isTimeUp);
+      showScreen('play');
+
+      stopPlayTimer();
+      updatePlayTimer();
+      if (!isTimeUp) {
+        playTimer = setInterval(updatePlayTimer, 200);
+      }
+
+      if (!startingPlay && !isTimeUp && !currentQuestion) {
+        startingPlay = true;
+        try {
+          await loadNextQuestion();
+        } finally {
+          startingPlay = false;
+        }
+      } else if (isTimeUp) {
+        setOptionsLocked(true);
+      }
+    }
+
+    async function renderEndedScreen() {
+      stopPlayTimer();
+      clearMystery();
+      document.body.classList.remove('golden');
+      if (!playerState) return;
+
+      const $av = document.getElementById('endedAvatarBox');
+      $av.innerHTML = '';
+      $av.appendChild(avatarEl({ id: playerState.player_id, avatar: playerState.avatar }, 84));
+      document.getElementById('endedName').textContent = playerState.name;
+
+      const { data, error } = await db
+        .from('players')
+        .select('*')
+        .eq('room_id', playerState.room_id);
+
+      const sorted = !error && Array.isArray(data) ? sortPlayers(data) : [];
+      const totalPlayers = sorted.length;
+      const myIdx = sorted.findIndex((p) => String(p.id) === String(playerState.player_id));
+      const me = myIdx >= 0 ? sorted[myIdx] : null;
+
+      const rankNum = myIdx >= 0 ? myIdx + 1 : '-';
+      const score = me ? (me.score ?? 0) : myScore;
+      const correctCnt = me ? (me.correct ?? 0) : 0;
+      const bonusPts = me ? (me.bonus ?? 0) : 0;
+      myScore = score;
+
+      document.getElementById('myRankText').textContent = `${rankNum}등`;
+      document.getElementById('myScoreLine').textContent = `${score}점 · ${totalPlayers}명 중`;
+      document.getElementById('myStatLine').textContent = `맞힌 문제 ${correctCnt}개 · 보너스 +${bonusPts}`;
+
+      const $top5 = document.getElementById('top5List');
+      $top5.innerHTML = '';
+      sorted.slice(0, 5).forEach((p, idx) => {
+        const isMe = String(p.id) === String(playerState.player_id);
+        $top5.appendChild(
+          el('div', { class: 'top5-row' + (isMe ? ' is-me' : '') },
+            el('div', { class: 'top5-left' },
+              el('span', { class: 'top5-rank en' }, `${idx + 1}등`),
+              avatarEl(p, 34),
+              el('span', { class: 'top5-name' }, p.name)
+            ),
+            el('span', { class: 'top5-score en' }, `${p.score ?? 0}점`)
+          )
+        );
+      });
+
+      showScreen('ended');
+    }
+
+    async function applyRoom(row) {
+      if (!row) {
+        stopPlayTimer();
+        clearMystery();
+        document.body.classList.remove('golden');
+        if (roomWatcher) { roomWatcher.stop(); roomWatcher = null; }
+        savePlayer(null);
+        toast('방이 종료되었어요.');
+        showScreen('join');
+        return;
+      }
+
+      currentRoom = row;
+
+      if (row.status === 'waiting') {
+        stopPlayTimer();
+        clearMystery();
+        document.body.classList.remove('golden');
+        questionCount = 0;
+        currentQuestion = null;
+        isTimeUp = false;
+        showScreen('waiting');
+      } else if (row.status === 'playing') {
+        await enterPlayScreen();
+      } else if (row.status === 'ended') {
+        await renderEndedScreen();
+      }
+    }
+
+    async function refreshRoom() {
+      if (!playerState) return;
+      const { data, error } = await db.from('rooms').select('*').eq('id', playerState.room_id).maybeSingle();
+      if (error) {
+        toast(friendly(error.message));
+        return;
+      }
+      await applyRoom(data);
+    }
+
+    async function enterRoomSession() {
+      if (!playerState) return;
+      questionCount = 0;
+      currentQuestion = null;
+      myScore = 0;
+      isTimeUp = false;
+
+      const $avatarBox = document.getElementById('myAvatarBox');
+      $avatarBox.innerHTML = '';
+      $avatarBox.appendChild(avatarEl({ id: playerState.player_id, avatar: playerState.avatar }, 120));
+      document.getElementById('myName').textContent = playerState.name;
+
+      await refreshRoom();
+
+      if (roomWatcher) { roomWatcher.stop(); roomWatcher = null; }
+      roomWatcher = watch({
+        name: 'student-room-' + playerState.room_id,
+        tables: [{ table: 'rooms', filter: 'id=eq.' + playerState.room_id }],
+        onChange: (payload) => applyRoom(payload.new),
+        refresh: refreshRoom
+      });
+    }
+
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = $inputCode.value.trim();
+      const name = $inputName.value.trim();
+      if (code.length !== 4) {
+        toast('방 번호 4자리를 입력해 주세요.');
+        return;
+      }
+      if (!name) {
+        toast('이름을 입력해 주세요.');
+        return;
+      }
+
+      $btnJoin.disabled = true;
+      try {
+        const res = await call('join_room', {
+          p_code: code,
+          p_name: name,
+          p_avatar: selectedAvatar
+        });
+        savePlayer({
+          player_id: res.player_id,
+          token: res.token,
+          room_id: res.room_id,
+          name,
+          avatar: selectedAvatar,
+          code
+        });
+        await enterRoomSession();
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        $btnJoin.disabled = false;
+      }
+    });
+
+    document.getElementById('btnRejoin').addEventListener('click', () => {
+      stopPlayTimer();
+      clearMystery();
+      document.body.classList.remove('golden');
+      if (roomWatcher) { roomWatcher.stop(); roomWatcher = null; }
+      const prevCode = playerState ? playerState.code : '';
+      savePlayer(null);
+      if (prevCode) $inputCode.value = prevCode;
+      showScreen('join');
+    });
+
+    // 초기화
+    (function init() {
+      renderAvatars();
+      ensureWordDict();
+      const urlCode = (new URLSearchParams(location.search).get('code') || '').trim();
+      if (urlCode) $inputCode.value = urlCode;
+
+      const saved = loadPlayer();
+      if (saved && saved.room_id && (!urlCode || saved.code === urlCode)) {
+        playerState = saved;
+        enterRoomSession();
+      } else {
+        showScreen('join');
+      }
+    })();
+  </script>
+</body>
+</html>
