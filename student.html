@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>구구단 탐험대 · 학생 화면</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .s-wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .s-card { padding: 24px 20px; }
+    .s-head { text-align: center; margin-bottom: 20px; }
+    .s-head h1 { margin: 0; font-size: 32px; color: var(--violet-deep); }
+    .s-head p { margin: 6px 0 0; font-size: 16px; }
+    .s-group { margin-bottom: 16px; }
+    .s-label { display: block; font-size: 15px; margin-bottom: 6px; }
+    .s-code-input { text-align: center; font-size: 26px; letter-spacing: 6px; font-weight: 700; }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .avatar-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      border-radius: 18px;
+      border: 3px solid transparent;
+      background: rgba(255,255,255,.72);
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .avatar-btn.on {
+      border-color: var(--violet);
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(124,92,255,.22);
+    }
+    .avatar-btn .a-label { font-size: 13px; margin-top: 4px; }
+    .s-join-btn { width: 100%; font-size: 20px; padding: 14px; margin-top: 8px; }
+
+    .wait-wrap { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .wait-name { font-size: 28px; margin: 0; }
+    .wait-box { width: 100%; padding: 26px 20px; }
+    .wait-msg { font-size: 20px; margin: 0 0 14px; line-height: 1.45; }
+    .dots { display: inline-flex; gap: 8px; justify-content: center; }
+    .dots span {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--violet);
+      animation: dotBlink 1.2s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: .2s; }
+    .dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes dotBlink {
+      0%, 80%, 100% { opacity: .25; transform: scale(.85); }
+      40% { opacity: 1; transform: scale(1.15); }
+    }
+    .rejoin-link {
+      background: none; border: none; color: inherit; text-decoration: underline;
+      font: inherit; font-size: 15px; cursor: pointer; padding: 6px;
+    }
+
+    .play-wrap {
+      display: flex; flex-direction: column; gap: 12px; width: 100%;
+      justify-content: flex-start; padding-top: 6px;
+    }
+    .play-top {
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .play-me { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .play-me-name { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .score-pill {
+      background: linear-gradient(135deg, var(--violet), var(--violet-deep));
+      color: #fff; font-weight: 700; font-size: 17px; padding: 6px 14px; border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .time-bar-wrap { display: flex; flex-direction: column; gap: 6px; padding: 0 2px; }
+    .time-row { display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 700; }
+    .q-num-label { color: var(--violet-deep); }
+    .time-left-text { color: var(--ink); }
+    .progress-track {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: rgba(124,92,255,.18); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--violet), #FF75B5);
+      transition: width .2s linear;
+    }
+    .q-card {
+      padding: 24px 18px; display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 12px; min-height: 196px; justify-content: center;
+    }
+    .q-prompt {
+      margin: 0; font-size: 40px; font-weight: 700; line-height: 1.25; color: var(--ink);
+    }
+    .opt-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .opt-btn {
+      min-height: 82px; padding: 10px 12px; font-size: 28px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .opt-btn.is-correct {
+      background: #2EC486 !important; color: #fff !important;
+      box-shadow: 0 8px 20px rgba(46,196,134,.35) !important;
+      transform: scale(1.02);
+    }
+    .opt-btn.is-wrong {
+      background: #FF5D73 !important; color: #fff !important;
+      box-shadow: 0 8px 20px rgba(255,93,115,.32) !important;
+    }
+    .gain-float {
+      position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%);
+      font-size: 46px; font-weight: 700; color: #19A96E;
+      text-shadow: 0 4px 16px rgba(255,255,255,.95);
+      pointer-events: none; z-index: 90;
+      animation: gainRise .65s ease-out forwards;
+    }
+    @keyframes gainRise {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(.75); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(1); }
+    }
+    .time-over-banner {
+      padding: 18px 16px; text-align: center; font-size: 22px; font-weight: 700;
+      color: var(--violet-deep); background: rgba(255,255,255,.9); border-radius: 20px;
+    }
+    .ended-wrap { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+    .ended-hero {
+      padding: 26px 20px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .ended-name { margin: 2px 0 0; font-size: 22px; }
+    .ended-rank { margin: 4px 0 0; font-size: 56px; font-weight: 700; color: var(--violet-deep); }
+    .ended-score-line { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+    .top5-card { padding: 18px 16px; }
+    .top5-title { margin: 0 0 12px; font-size: 18px; text-align: center; }
+    .top5-list { display: flex; flex-direction: column; gap: 8px; }
+    .top5-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.72);
+      font-size: 17px;
+    }
+    .top5-row.is-me {
+      background: rgba(124,92,255,.16);
+      border: 2px solid var(--violet);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="s-wrap">
+    <section id="join" class="glass s-card">
+      <div class="s-head">
+        <h1>🌈 구구단 탐험대</h1>
+        <p class="muted">이름을 쓰고 귀여운 친구를 골라요!</p>
+      </div>
+
+      <form id="joinForm" autocomplete="off">
+        <div class="s-group">
+          <label class="s-label" for="inputCode">방 번호 (4자리)</label>
+          <input id="inputCode" class="field en s-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" required />
+        </div>
+
+        <div class="s-group">
+          <label class="s-label" for="inputName">내 이름 (최대 10글자)</label>
+          <input id="inputName" class="field" type="text" maxlength="10" placeholder="예: 김민준" required />
+        </div>
+
+        <div class="s-group">
+          <span class="s-label">친구 고르기</span>
+          <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
+
+        <button type="submit" class="jelly btn-violet s-join-btn" id="btnJoin">들어가기</button>
+      </form>
+    </section>
+
+    <section id="waiting" class="wait-wrap hidden">
+      <div id="myAvatarBox"></div>
+      <h2 class="wait-name" id="myName"></h2>
+
+      <div class="glass wait-box">
+        <p class="wait-msg">선생님이 시작하면<br />구구단 문제가 나와요!</p>
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <button type="button" class="rejoin-link muted" id="btnRejoin">다른 이름으로 다시 들어가기</button>
+    </section>
+
+    <section id="play" class="play-wrap hidden">
+      <header class="glass play-top">
+        <div class="play-me">
+          <div id="playAvatarBox"></div>
+          <span class="play-me-name" id="playName"></span>
+        </div>
+        <span class="score-pill en" id="playScore">0점</span>
+      </header>
+
+      <div class="time-bar-wrap">
+        <div class="time-row">
+          <span class="q-num-label" id="qNumText">문제 1</span>
+          <span class="time-left-text en" id="playTimerText">02:00</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="glass q-card">
+        <span class="pill" id="qLabel">2단 퀴즈</span>
+        <p class="q-prompt en" id="qText">2 × 3 = ?</p>
+      </div>
+
+      <div class="time-over-banner hidden" id="timeOverBanner">시간 끝! 선생님 화면을 보세요</div>
+
+      <div class="opt-grid" id="optionsGrid"></div>
+    </section>
+
+    <section id="ended" class="ended-wrap hidden">
+      <div class="glass ended-hero">
+        <div id="endedAvatarBox"></div>
+        <h2 class="ended-name" id="endedName"></h2>
+        <div class="ended-rank pop" id="myRankText">-등</div>
+        <p class="ended-score-line" id="myScoreLine">0점</p>
+        <p class="muted" id="myStatLine">맞힌 문제 0개</p>
+      </div>
+
+      <div class="glass top5-card">
+        <h3 class="top5-title">🏆 구구단 랭킹</h3>
+        <div class="top5-list" id="top5List"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const PLAYER_KEY = 'gugudan-player';
+    const THEMES = ['theme-candy', 'theme-sky', 'theme-sunny', 'theme-berry', ''];
+    const AVATAR_NAMES = {
+      zebra: '유니콘', panda: '판다', lion: '사자', tiger: '공룡',
+      koala: '코알라', rabbit: '토끼', bear: '곰돌이', fox: '여우'
+    };
+    const OPT_CLASSES = ['opt-1', 'opt-2', 'opt-3', 'opt-4'];
+
+    let selectedAvatar = 'panda';
+    let playerState = null;
+    let roomWatcher = null;
+    let currentRoom = null;
+    let myScore = 0;
+    let myCorrect = 0;
+    let questionCount = 0;
+    let currentQuestion = null;
+    let lastQuestionKey = '';
+    let optionsLocked = false;
+    let isTimeUp = false;
+    let playTimer = null;
+    let supportsCorrectCol = true;
+
+    const $join = document.getElementById('join');
+    const $waiting = document.getElementById('waiting');
+    const $play = document.getElementById('play');
+    const $ended = document.getElementById('ended');
+
+    function applyRandomKidTheme() {
+      const picked = THEMES[Math.floor(Math.random() * THEMES.length)];
+      document.body.classList.remove('theme-candy', 'theme-sky', 'theme-sunny', 'theme-berry');
+      if (picked) document.body.classList.add(picked);
+    }
+
+    function showScreen(name) {
+      $join.classList.toggle('hidden', name !== 'join');
+      $waiting.classList.toggle('hidden', name !== 'waiting');
+      $play.classList.toggle('hidden', name !== 'play');
+      $ended.classList.toggle('hidden', name !== 'ended');
+    }
+
+    function stopPlayTimer() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function savePlayer(data) {
+      playerState = data;
+      if (data) sessionStorage.setItem(PLAYER_KEY, JSON.stringify(data));
+      else sessionStorage.removeItem(PLAYER_KEY);
+    }
+
+    function loadPlayer() {
+      try {
+        return JSON.parse(sessionStorage.getItem(PLAYER_KEY) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    function renderAvatars() {
+      const $grid = document.getElementById('avatarGrid');
+      $grid.innerHTML = '';
+      for (const key of Object.keys(AVATARS)) {
+        const btn = el('button', {
+          type: 'button',
+          class: 'avatar-btn' + (selectedAvatar === key ? ' on' : ''),
+          onclick: () => {
+            selectedAvatar = key;
+            renderAvatars();
+          }
+        },
+          avatarEl({ id: key, avatar: key }, 48),
+          el('span', { class: 'a-label' }, AVATAR_NAMES[key] || key)
+        );
+        $grid.appendChild(btn);
+      }
+    }
+
+    function setOptionsLocked(locked) {
+      optionsLocked = locked || isTimeUp;
+      document.querySelectorAll('#optionsGrid .opt-btn').forEach((btn) => {
+        btn.disabled = optionsLocked;
+      });
+    }
+
+    function updateScoreDisplay(score) {
+      myScore = Number(score) || 0;
+      document.getElementById('playScore').textContent = `${myScore}점`;
+    }
+
+    function showGainFloat(gain) {
+      const amount = Number(gain) || 0;
+      if (amount <= 0) return;
+      const g = el('div', { class: 'gain-float en' }, `+${amount}`);
+      document.body.appendChild(g);
+      setTimeout(() => g.remove(), 680);
+    }
+
+    function renderNextGugudan() {
+      if (isTimeUp) return;
+      const dans = Array.isArray(currentRoom?.selected_dans) && currentRoom.selected_dans.length
+        ? currentRoom.selected_dans
+        : [2, 3, 4, 5, 6, 7, 8, 9];
+      const q = makeGugudanQuestion(dans, lastQuestionKey);
+      lastQuestionKey = q.key;
+      currentQuestion = q;
+      questionCount += 1;
+
+      document.getElementById('qNumText').textContent = `문제 ${questionCount}`;
+      document.getElementById('qLabel').textContent = q.label;
+      document.getElementById('qText').textContent = q.text;
+
+      const $grid = document.getElementById('optionsGrid');
+      $grid.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const cls = OPT_CLASSES[idx % OPT_CLASSES.length];
+        const btn = el('button', {
+          type: 'button',
+          class: `jelly ${cls} opt-btn en`,
+          onclick: () => handleChoice(btn, opt.value)
+        }, opt.label);
+        btn.disabled = isTimeUp;
+        $grid.appendChild(btn);
+      });
+
+      setOptionsLocked(false);
+    }
+
+    async function syncScoreToDb(newScore, newCorrect) {
+      const client = getDb();
+      if (!playerState || !playerState.player_id || playerState.player_id === 'local-player' || !client) return;
+      try {
+        const payload = supportsCorrectCol ? { score: newScore, correct: newCorrect } : { score: newScore };
+        const { error } = await client
+          .from('players')
+          .update(payload)
+          .eq('id', playerState.player_id);
+        if (error && String(error.message || '').includes('correct')) {
+          supportsCorrectCol = false;
+          await client.from('players').update({ score: newScore }).eq('id', playerState.player_id);
+        }
+      } catch (_) {}
+    }
+
+    async function handleChoice(btn, val) {
+      if (!currentQuestion || optionsLocked || isTimeUp) return;
+      setOptionsLocked(true);
+
+      const isCorrect = Number(val) === Number(currentQuestion.answer);
+      if (isCorrect) {
+        btn.classList.add('is-correct', 'pop');
+        const gain = 10;
+        myCorrect += 1;
+        updateScoreDisplay(myScore + gain);
+        showGainFloat(gain);
+        await syncScoreToDb(myScore, myCorrect);
+        setTimeout(() => {
+          if (!isTimeUp) renderNextGugudan();
+        }, 550);
+      } else {
+        btn.classList.add('is-wrong', 'shake');
+        document.querySelectorAll('#optionsGrid .opt-btn').forEach((b) => {
+          if (Number(b.textContent) === Number(currentQuestion.answer)) {
+            b.classList.add('is-correct', 'pop');
+          }
+        });
+        setTimeout(() => {
+          if (!isTimeUp) renderNextGugudan();
+        }, 950);
+      }
+    }
+
+    function updatePlayTimer() {
+      if (!currentRoom) return;
+      const left = secondsLeft(currentRoom.ends_at);
+      document.getElementById('playTimerText').textContent = mmss(left);
+      const total = Math.max(1, Number(currentRoom.duration_sec) || 120);
+      const ratio = Math.max(0, Math.min(1, left / total));
+      document.getElementById('progressFill').style.width = `${(ratio * 100).toFixed(1)}%`;
+
+      if (left <= 0 && !isTimeUp) {
+        isTimeUp = true;
+        stopPlayTimer();
+        setOptionsLocked(true);
+        document.getElementById('timeOverBanner').classList.remove('hidden');
+      }
+    }
+
+    async function enterPlayScreen() {
+      if (!playerState || !currentRoom) return;
+      const hasEndsAt = Boolean(currentRoom.ends_at);
+      isTimeUp = hasEndsAt ? secondsLeft(currentRoom.ends_at) <= 0 : false;
+
+      const $av = document.getElementById('playAvatarBox');
+      $av.innerHTML = '';
+      $av.appendChild(avatarEl({ id: playerState.player_id, avatar: playerState.avatar }, 40));
+      document.getElementById('playName').textContent = playerState.name;
+      updateScoreDisplay(myScore);
+      document.getElementById('timeOverBanner').classList.toggle('hidden', !isTimeUp);
+      showScreen('play');
+
+      stopPlayTimer();
+      updatePlayTimer();
+      if (!isTimeUp) {
+        playTimer = setInterval(updatePlayTimer, 200);
+      }
+      if (!currentQuestion && !isTimeUp) {
+        renderNextGugudan();
+      }
+    }
+
+    async function renderEndedScreen() {
+      stopPlayTimer();
+      if (!playerState) return;
+
+      const $av = document.getElementById('endedAvatarBox');
+      $av.innerHTML = '';
+      $av.appendChild(avatarEl({ id: playerState.player_id, avatar: playerState.avatar }, 84));
+      document.getElementById('endedName').textContent = playerState.name;
+
+      let rows = [];
+      const client = getDb();
+      if (client && typeof client.from === 'function' && playerState.room_id !== 'local-room') {
+        const { data } = await client.from('players').select('*').eq('room_id', playerState.room_id);
+        if (Array.isArray(data)) rows = data;
+      }
+      if (!rows.length) {
+        rows = [{ id: playerState.player_id, name: playerState.name, avatar: playerState.avatar, score: myScore, correct: myCorrect }];
+      }
+
+      const sorted = sortPlayers(rows);
+      const myIdx = sorted.findIndex((p) => String(p.id) === String(playerState.player_id));
+      document.getElementById('myRankText').textContent = `${myIdx >= 0 ? myIdx + 1 : 1}등`;
+      document.getElementById('myScoreLine').textContent = `${myScore}점 · ${sorted.length}명 중`;
+      document.getElementById('myStatLine').textContent = `맞힌 문제 ${myCorrect}개`;
+
+      const $top5 = document.getElementById('top5List');
+      $top5.innerHTML = '';
+      sorted.slice(0, 5).forEach((p, idx) => {
+        const isMe = String(p.id) === String(playerState.player_id);
+        $top5.appendChild(
+          el('div', { class: 'top5-row' + (isMe ? ' is-me' : '') },
+            el('div', { style: 'display:flex;align-items:center;gap:10px;' },
+              el('span', { class: 'en' }, `${idx + 1}등`),
+              avatarEl(p, 32),
+              el('span', null, p.name)
+            ),
+            el('span', { class: 'en' }, `${Number(p.score) || 0}점`)
+          )
+        );
+      });
+
+      showScreen('ended');
+    }
+
+    async function applyRoom(row) {
+      if (!row) return;
+      const prevDans = currentRoom && Array.isArray(currentRoom.selected_dans) ? currentRoom.selected_dans : null;
+      currentRoom = {
+        ...row,
+        selected_dans: Array.isArray(row.selected_dans) && row.selected_dans.length ? row.selected_dans : (prevDans || [2, 3, 4, 5, 6, 7, 8, 9])
+      };
+
+      if (row.status === 'waiting') {
+        stopPlayTimer();
+        questionCount = 0;
+        currentQuestion = null;
+        isTimeUp = false;
+        showScreen('waiting');
+      } else if (row.status === 'playing') {
+        await enterPlayScreen();
+      } else if (row.status === 'ended') {
+        await renderEndedScreen();
+      }
+    }
+
+    async function refreshRoom() {
+      const client = getDb();
+      if (!playerState || !playerState.room_id || playerState.room_id === 'local-room' || !client) return;
+      const { data } = await client.from('rooms').select('*').eq('id', playerState.room_id).maybeSingle();
+      if (data) await applyRoom(data);
+    }
+
+    async function enterRoomSession() {
+      if (!playerState) return;
+      questionCount = 0;
+      currentQuestion = null;
+      myScore = 0;
+      myCorrect = 0;
+      isTimeUp = false;
+
+      const $avatarBox = document.getElementById('myAvatarBox');
+      $avatarBox.innerHTML = '';
+      $avatarBox.appendChild(avatarEl({ id: playerState.player_id, avatar: playerState.avatar }, 116));
+      document.getElementById('myName').textContent = playerState.name;
+
+      await refreshRoom();
+      if (!currentRoom) {
+        currentRoom = { id: playerState.room_id, code: playerState.code, status: 'waiting', selected_dans: [2, 3, 4, 5, 6, 7, 8, 9] };
+        showScreen('waiting');
+      }
+
+      if (roomWatcher) roomWatcher.stop();
+      roomWatcher = watch({
+        name: 'gugudan-room-' + playerState.room_id,
+        tables: [{ table: 'rooms', filter: 'id=eq.' + playerState.room_id }],
+        onChange: (payload) => applyRoom(payload.new),
+        refresh: refreshRoom
+      });
+    }
+
+    document.getElementById('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('inputCode').value.trim();
+      const name = document.getElementById('inputName').value.trim();
+      if (code.length !== 4) {
+        toast('방 번호 4자리를 입력해 주세요.');
+        return;
+      }
+      if (!name) {
+        toast('이름을 입력해 주세요.');
+        return;
+      }
+
+      const client = getDb();
+      try {
+        if (client && typeof client.from === 'function') {
+          const { data: room, error: rErr } = await client
+            .from('rooms')
+            .select('*')
+            .eq('code', code)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (rErr || !room) throw new Error('room not found');
+
+          let pRes = await client
+            .from('players')
+            .insert({
+              room_id: room.id,
+              name,
+              avatar: selectedAvatar,
+              score: 0,
+              correct: 0
+            })
+            .select()
+            .single();
+
+          if (pRes.error && String(pRes.error.message || '').includes('correct')) {
+            supportsCorrectCol = false;
+            pRes = await client
+              .from('players')
+              .insert({
+                room_id: room.id,
+                name,
+                avatar: selectedAvatar,
+                score: 0
+              })
+              .select()
+              .single();
+          }
+
+          if (pRes.error) throw pRes.error;
+
+          currentRoom = room;
+          savePlayer({ player_id: pRes.data.id, room_id: room.id, name, avatar: selectedAvatar, code });
+        } else {
+          currentRoom = { id: 'local-room', code, status: 'playing', duration_sec: 120, ends_at: new Date(Date.now() + 120000).toISOString(), selected_dans: [2, 3, 4, 5] };
+          savePlayer({ player_id: 'local-player', room_id: 'local-room', name, avatar: selectedAvatar, code });
+        }
+        await enterRoomSession();
+      } catch (err) {
+        toast(friendly(err.message));
+      }
+    });
+
+    document.getElementById('btnRejoin').addEventListener('click', () => {
+      stopPlayTimer();
+      if (roomWatcher) roomWatcher.stop();
+      savePlayer(null);
+      showScreen('join');
+    });
+
+    (function init() {
+      applyRandomKidTheme();
+      renderAvatars();
+      const saved = loadPlayer();
+      if (saved && saved.room_id) {
+        playerState = saved;
+        enterRoomSession();
+      } else {
+        showScreen('join');
+      }
+    })();
+  </script>
+</body>
+</html>
